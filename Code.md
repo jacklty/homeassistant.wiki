@@ -1,4 +1,12 @@
 ```
+[dependencies]
+nix = { version = "*", features = ["user", "fs"] }
+erased-serde = "0.4.5"
+serde = { version = "1.0.203", features = ["derive"] }
+serde_json = "1.0.117"
+```
+
+```
 // https://google.aip.dev/auth/4117#determining-the-subject-token-in-microsoft-azure-and-url-sourced-credentials
 #[derive(Serialize)]
 pub struct URLSourced {
@@ -55,4 +63,14 @@ pub trait CredentialSourceTrait: erased_serde::Serialize {}
 impl CredentialSourceTrait for URLSourced {}
 impl CredentialSourceTrait for ExecutableSourced {}
 serialize_trait_object!(CredentialSourceTrait);
+
+
+fn _sourced_with(credentail_source_type: String) -> Result<Box<dyn CredentialSourceTrait>, String> {
+    match credentail_source_type.as_str() {
+        "URLSourced" => Ok(Box::new(URLSourced::default())),
+        "ExecutableSourced" => Ok(Box::new(ExecutableSourced::default())),
+        "" => Ok(Box::new(URLSourced::default())),
+    _   => Err(format!("Invalid Credential Source Type: {}", credentail_source_type.as_str()))
+    }
+}
 ```
